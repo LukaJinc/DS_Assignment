@@ -1,0 +1,16 @@
+{
+ "provenance": "labels written by an LLM subagent in a call-centre-reviewer persona (same session, same family as the writer, sees the judge's rubric anchors), NOT human labels; the human template outputs/voice/labeling/labels_template.csv is still empty",
+ "status": "agreement of the judge with agent labels on 20 round-1 scripts; human calibration still open",
+ "n": 20,
+ "kappa_unsupported": 1.0,
+ "false_negative_rate": null,
+ "n_user_unsupported": 0,
+ "weighted_kappa_relevance": 0.8076923076923077,
+ "weighted_kappa_personalisation": 0.782016348773842,
+ "weighted_kappa_clarity": 0.13043478260869568,
+ "weighted_kappa_tone": 0.0,
+ "notes": {
+  "unsupported": "agent and judge both found 0 unsupported claims in all 20 scripts: kappa 1.0 is degenerate, false-negative rate undefined (no positive case)",
+  "tone": "agent gave 4 to every script (no variance): weighted kappa 0.0 is uninformative"
+ }
+}

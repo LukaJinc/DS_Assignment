@@ -1,0 +1,8 @@
+pandas==3.1.2
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2
+openpyxl==3.1.5
+mlflow==3.18.2
+deltalake==1.7.0
+anthropic==2.22.0

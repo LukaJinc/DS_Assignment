@@ -1,0 +1,101 @@
+# Local stack. Nothing is baked into the image: code, frozen rules, raw data and all state are mounted, so the only things a reviewer changes are
+# environment variables (see .env.example).
+#   docker compose run --rm job python -m src.pipeline.cli <step>      run any pipeline step
+#   docker compose --profile mlflow up -d mlflow                       the bundled MLflow server (UI at http://localhost:5001; skip it when MLFLOW_TRACKING_URI points elsewhere)
+#   docker compose --profile airflow up -d airflow                     optional: Airflow (UI at http://localhost:8080) scheduling the same steps
+x-job: &job
+  build: {context: ., dockerfile: docker/Dockerfile.job}
+  image: recsys-job:latest
+  working_dir: /app
+  extra_hosts: ["host.docker.internal:host-gateway"]      # lets a container reach an MLflow server running on the host
+  environment:
+    RECSYS_STORE: /app/.local/store
+    RECSYS_WORK: /app/.local/work                          # outputs of the L2 / L3 research scripts (data/ is read only)
+    MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-http://mlflow:5000}
+    MLFLOW_TRACKING_USERNAME: ${MLFLOW_TRACKING_USERNAME:-}
+    MLFLOW_TRACKING_PASSWORD: ${MLFLOW_TRACKING_PASSWORD:-}
+    MLFLOW_TRACKING_TOKEN: ${MLFLOW_TRACKING_TOKEN:-}
+    RECSYS_EXPERIMENT_PREFIX: ${RECSYS_EXPERIMENT_PREFIX:-}
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}                # the script writer and its judge (src/voice/llm); read from the environment only, never stored
+    ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-}
+    VOICE_WELCOME_BONUS: ${VOICE_WELCOME_BONUS:-}            # on | off (default off): may the script mention the welcome bonus?
+    VOICE_VARIANT: ${VOICE_VARIANT:-}
+  volumes:
+    - ./src:/app/src:ro
+    - ./prompts:/app/prompts:ro                            # the prompt files of the script writer and its judge (tracked)
+    - ./outputs:/app/outputs                               # test set, labels template, finished scripts (tracked deliverables)
+    - ./registry:/app/registry:ro                          # frozen rule table, selected segments, reason registry (tracked)
+    - ./reports:/app/reports:ro
+    - ./requirements-job.txt:/app/requirements-job.txt:ro   # the pinned versions a registered model records
+    - ${RECSYS_DATA_DIR:-./data}:/app/data:ro              # the assignment's raw files (read only)
+    - ${RECSYS_LOCAL_DIR:-./.local}:/app/.local            # Delta store, MLflow state, outputs
+
+networks:
+  default: {name: recsys-net}                              # a fixed name: Airflow starts task containers on this network
+
+volumes:
+  airflow-home:
+
+services:
+  job:
+    <<: *job
+    profiles: ["job"]
+  mlflow:
+    <<: *job
+    profiles: ["mlflow"]
+    environment: {}
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////app/.local/mlflow/mlflow.db
+      --artifacts-destination /app/.local/mlflow/artifacts --serve-artifacts
+      --allowed-hosts "*" --cors-allowed-origins "*"
+    ports: ["${MLFLOW_HOST_PORT:-5001}:5000"]            # 5001, not 5000: macOS AirPlay Receiver listens on 5000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  airflow:                                                 # a single-container Airflow (SQLite, no login) for local demonstration, not for production
+    image: apache/airflow:3.4.1-python3.13
+    profiles: ["airflow"]
+    command: standalone
+    ports: ["${AIRFLOW_HOST_PORT:-8080}:8080"]
+    group_add: ["${DOCKER_SOCK_GID:-0}"]                   # lets the airflow user use the Docker socket (Docker Desktop: group 0; Linux: the docker group id)
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      RECSYS_HOST_DIR: ${RECSYS_HOST_DIR:-${PWD}}          # the repository's path on the HOST: task containers are siblings, their bind mounts are host paths
+      RECSYS_DATA_DIR: ${RECSYS_DATA_DIR:-./data}
+      RECSYS_LOCAL_DIR: ${RECSYS_LOCAL_DIR:-./.local}
+      RECSYS_EXPERIMENT_PREFIX: ${RECSYS_EXPERIMENT_PREFIX:-}
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-http://mlflow:5000}
+      MLFLOW_TRACKING_USERNAME: ${MLFLOW_TRACKING_USERNAME:-}
+      MLFLOW_TRACKING_PASSWORD: ${MLFLOW_TRACKING_PASSWORD:-}
+      MLFLOW_TRACKING_TOKEN: ${MLFLOW_TRACKING_TOKEN:-}
+    volumes:
+      - airflow-home:/opt/airflow
+      - ./airflow/dags:/opt/airflow/dags:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/api/v2/monitor/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+
+  speech:                                                  # Kokoro / Gemini text to speech + audio scoring: docker compose --profile speech run --rm speech python -m src.voice.speech.run <stage>
+    build: {context: ., dockerfile: docker/Dockerfile.speech}
+    image: recsys-speech:latest
+    profiles: ["speech"]
+    working_dir: /app
+    environment:
+      RECSYS_WORK: /app/.local/work
+      TORCH_HOME: /app/.local/torch
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GEMINI_BASE_URL: ${GEMINI_BASE_URL:-}
+    volumes:
+      - ./src:/app/src:ro
+      - ./outputs:/app/outputs
+      - ./reports:/app/reports
+      - ./requirements-speech.txt:/app/requirements-speech.txt:ro
+      - ${RECSYS_LOCAL_DIR:-./.local}:/app/.local

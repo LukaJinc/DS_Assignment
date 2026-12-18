@@ -1,0 +1,29 @@
+{
+  "winner": "kokoro_plain",
+  "eligible": [
+    "gemini",
+    "kokoro_plain",
+    "kokoro_tuned"
+  ],
+  "tied_on_spans": [
+    "kokoro_plain",
+    "kokoro_tuned"
+  ],
+  "why_not": {
+    "gemini": [],
+    "kokoro_plain": [],
+    "kokoro_tuned": []
+  },
+  "span_accuracy": {
+    "gemini": 0.955,
+    "kokoro_plain": 1.0,
+    "kokoro_tuned": 1.0
+  },
+  "gemini_wer_range": 0.019750000000000004,
+  "matched_items": [
+    "11",
+    "26",
+    "41",
+    "47"
+  ]
+}

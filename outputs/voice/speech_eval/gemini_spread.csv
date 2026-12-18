@@ -1,0 +1,9 @@
+item,variant,repeats,duration_sd_s,wer_min,wer_max,any_truncated,wer_range
+11,fullband,3,0.39,0.0,0.0122,False,0.012
+11,phone8k,3,0.39,0.0,0.0122,False,0.012
+26,fullband,2,0.42,0.0119,0.0357,False,0.024
+26,phone8k,2,0.42,0.0119,0.0357,False,0.024
+41,fullband,2,0.64,0.0,0.0,False,0.0
+41,phone8k,2,0.64,0.0,0.0208,False,0.021
+47,fullband,3,1.49,0.0,0.011,False,0.011
+47,phone8k,3,1.49,0.0,0.022,False,0.022

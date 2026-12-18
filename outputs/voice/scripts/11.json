@@ -1,0 +1,12 @@
+{
+ "client_id": 11,
+ "case_id": "D11",
+ "split": "dev",
+ "variant": "B",
+ "model": "claude-sonnet-5-5",
+ "welcome_bonus": false,
+ "script_with_placeholders": "Hello, this is an automated call from your bank. We are calling about the [F1] card. Since you pay with your debit card with us, we thought it might suit you. The card gives you [F4]. Do you have a minute to talk? You can apply [F5]. If you're not interested, just say so and we won't call about this again.",
+ "spoken": "Hello, this is an automated call from your bank. We are calling about the American Express Gold card. Since you pay with your debit card with us, we thought it might suit you. The card gives you one point five points for every lari you spend. Do you have a minute to talk? You can apply in the mobile app in about five minutes, or at any branch. If you're not interested, just say so and we won't call about this again.",
+ "grounded": true,
+ "all_checks_pass": true
+}

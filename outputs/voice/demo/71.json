@@ -1,0 +1,16 @@
+{
+  "meta": {
+    "arm": "unassigned",
+    "as_of": "2026-01-01",
+    "client_id": 71,
+    "demo_role": "edge case: no text",
+    "fact_sheet_sha256": "e8e7b1981cf1b41e2a909490dee83655db26d2c8d2f4f7ba1e00cd1628da38ad",
+    "offer_card": "none",
+    "pilot_angle": "none",
+    "pilot_cell": 0,
+    "reason": "no_debit_spend",
+    "schema": "factpack/1",
+    "status": "no_call",
+    "welcome_bonus_in_pack": false
+  }
+}

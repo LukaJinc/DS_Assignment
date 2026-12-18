@@ -1,0 +1,13 @@
+# Speech step (src/voice/speech): Kokoro-82M (local TTS), ffmpeg for the audio chain, faster-whisper for the ASR round trip, torch for Kokoro and the weak predicted-quality column.
+# python:3.12 and not 3.13: PyPI kokoro 0.9.4 requires Python < 3.13. Kept apart from the slim job image on purpose.
+# Code is mounted at /app by docker-compose, so editing code never needs a rebuild. Model weights are downloaded on first use into /app/.local/hf (git-ignored).
+FROM python:3.12-slim
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 HF_HOME=/app/.local/hf TORCH_HOME=/app/.local/torch
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg libsndfile1 espeak-ng && rm -rf /var/lib/apt/lists/*
+# CPU-only torch first (the default aarch64 wheels pull GB of CUDA libraries). Pinned to 2.8.0: torch 2.16 has no torch.jit.script, which kokoro -> misaki -> spacy -> curated_transformers needs.
+RUN pip install --no-cache-dir torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+COPY requirements-speech.txt .
+RUN pip install --no-cache-dir -r requirements-speech.txt
+# misaki (Kokoro text front-end) downloads this spaCy model at first use into the throwaway container; bake it in so every run starts clean.
+RUN python -m spacy download en_core_web_sm

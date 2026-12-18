@@ -1,0 +1,15 @@
+{
+ "selection": {
+  "winner": "B",
+  "eligible": [
+   "B",
+   "C",
+   "A"
+  ],
+  "reason": "highest judge mean among variants with zero grounding failures",
+  "judge_mean": 4.157407407407408,
+  "all_pass_rate": 0.926829268292683
+ },
+ "sensitivity": null,
+ "retest": {}
+}

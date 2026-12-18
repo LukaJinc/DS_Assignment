@@ -1,0 +1,61 @@
+{
+  "llm_input": {
+    "allowed_numbers": [
+      "0",
+      "5",
+      "60",
+      "2.4",
+      "15,000"
+    ],
+    "also_never": [
+      "Any number of days for the grace period (the fact sheet does not give one).",
+      "What a bonus point is worth in GEL (no value is given anywhere).",
+      "Any reward value of a merchant offer (units are not specified).",
+      "Any statement about the client's income, risk, balances, spending amounts, age or city.",
+      "Any card other than the offered one."
+    ],
+    "card": {
+      "annual_fee": "0 GEL for the first year, 60 GEL per year afterwards",
+      "how_to_apply": "In the mobile app in about 5 minutes, or at any branch",
+      "max_credit_limit": "Up to 15,000 GEL",
+      "name": "American Express Platinum",
+      "network": "American Express",
+      "points_basis": "premium rate",
+      "points_per_gel": 2.4
+    },
+    "may_say": [
+      "The card being offered exists, and its benefits as listed in 'Product terms', exactly as listed",
+      "The points rate and maximum limit of the card being offered (Gold or Platinum), and only of that card",
+      "That approval and the limit depend on the bank's assessment",
+      "That the client can apply in the app or at a branch"
+    ],
+    "must_include": [
+      "State that this is an automated call from the bank.",
+      "Offer a clear way to decline or to stop receiving such calls (\"If you're not interested, just say so and we won't call about this again\").",
+      "Keep the call short, and don't continue if the client declines."
+    ],
+    "must_not_say": [
+      "Any approval guarantee, pre-approved limit, or personal interest rate",
+      "Any benefit not listed in 'Product terms' (for example travel insurance, airport lounges, or discounts)",
+      "Comparisons with other banks' products",
+      "Pressure or urgency that isn't real (\"last chance\", \"offer expires today\")"
+    ],
+    "reasons": [
+      "you have our premium subscription"
+    ]
+  },
+  "meta": {
+    "arm": "call (demo draw, pilot id 'demo')",
+    "as_of": "2026-01-01",
+    "client_id": 60,
+    "demo_role": "demo client",
+    "fact_sheet_sha256": "e8e7b1981cf1b41e2a909490dee83655db26d2c8d2f4f7ba1e00cd1628da38ad",
+    "offer_card": "amex_platinum",
+    "pilot_angle": "premium_platinum",
+    "pilot_cell": 1,
+    "reason": "in the premium segment, has debit spend, Platinum's extra points pay its extra fee in every reading",
+    "schema": "factpack/1",
+    "status": "offer",
+    "welcome_bonus_in_pack": false
+  }
+}

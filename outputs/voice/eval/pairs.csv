@@ -1,0 +1,4 @@
+first,second,first_wins,second_wins,tie_or_inconsistent
+A,B,0,6,0
+A,C,0,6,0
+B,C,2,3,1

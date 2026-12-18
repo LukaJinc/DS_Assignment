@@ -1,0 +1,4 @@
+config,files,span_accuracy_phone,spans,wer_phone,wer_fullband,wer_rel_floor,cer_phone,name_hits,wpm,duration_ratio,truncated,clipped,glitch,f0_median_hz,squim_pesq
+gemini,10,0.955,22,0.013,0.008,0.004,0.008,0/0,179.6,0.84,0,0,0,201.0,
+kokoro_plain,7,1.0,18,0.005,0.008,-0.003,0.001,5/5,207.0,0.73,0,0,0,200.0,
+kokoro_tuned,7,1.0,18,0.008,0.005,0.003,0.001,5/5,206.9,0.73,0,0,0,200.0,

@@ -1,0 +1,6 @@
+# Dependencies only: the repository code is mounted at /app by docker-compose, so editing code never needs a rebuild.
+FROM python:3.13-slim
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 GIT_PYTHON_REFRESH=quiet
+WORKDIR /app
+COPY requirements-job.txt .
+RUN pip install --no-cache-dir -r requirements-job.txt

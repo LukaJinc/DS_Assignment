@@ -6,6 +6,9 @@ __pycache__/
 # C extensions
 *.so
 
+#Data
+data/
+
 # Distribution / packaging
 .Python
 build/
@@ -221,3 +224,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Claude Code local guidance (private)
+CLAUDE.md
+.claude/
+
+# Retired notebooks and tables (moved here, never deleted; EDA/ and src/ are untracked)
+archive/
+
+# Local Delta store and MLflow state (docker volumes)
+.local/
+.idea/

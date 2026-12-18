@@ -1,0 +1,3 @@
+family,renders,characters,latency_mean_s,latency_p95_s,audio_s,rtf_mean,api_calls
+gemini,10,4553,15.778,39.474,294.56,0.54,10
+kokoro,14,6140,9.798,14.983,343.68,0.402,0

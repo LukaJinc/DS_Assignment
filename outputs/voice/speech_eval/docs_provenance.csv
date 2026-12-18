@@ -1,0 +1,13 @@
+item,value,kind,url
+gemini_status,gemini-3.8-flash-tts labelled New on the models page; legacy gemini-3.1-flash-tts-preview labelled Preview,verbatim,https://aistudio.google.com/docs/models
+gemini_free_tier,Standard text input and audio output of the 3.8 TTS models free of charge,summary,https://aistudio.google.com/docs/pricing
+gemini_price,"3.8 Flash TTS Standard: text input $0.50 and audio output $9.00 per million tokens through 31 Dec 2026, then $1.00 and $18.00; audio output billed at 25 tokens per second",summary,https://aistudio.google.com/docs/pricing
+gemini_rate_limit,TTS requests per minute / per day not published on the rate-limits page,not_found,https://aistudio.google.com/docs/rate-limits
+gemini_data_use,"Unpaid services: Google uses the content you submit and any generated responses to provide, improve, and develop its products; paid: prompts and responses are not used to improve products",verbatim,https://aistudio.google.com/docs/terms
+gemini_watermark,SynthID watermark in generated audio: not found on the pages read,not_found,https://aistudio.google.com/docs/speech-generation
+gemini_limits,"maximum input tokens and maximum audio length not found; the speech page's last 8,191 characters were only summarised",not_found,https://aistudio.google.com/docs/speech-generation
+kokoro_licence,"Apache-2.0 for the weights (model card) and the code (GitHub, PyPI)",verbatim,https://huggingface.co/hexgrad/Kokoro-82M
+kokoro_training_data,"trained exclusively on permissive/non-copyrighted audio data and IPA phoneme labels; a few hundred hours; synthetic audio from closed TTS models of large providers is allowed, none from open TTS models or voice clones",verbatim,https://huggingface.co/hexgrad/Kokoro-82M
+kokoro_python,"PyPI kokoro 0.9.4 (Apr 5 2025) requires Python >=3.10,<3.13; espeak-ng needed as fallback for out-of-dictionary English words",verbatim,https://pypi.org/project/kokoro/
+kokoro_limits,"best on 100-200 tokens of about 500 possible; weak below 10-20 tokens, rushes above 400; chunk or adjust speed",verbatim,https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
+kokoro_data_handling,text never leaves the machine (local inference); weights downloaded once from Hugging Face,design,

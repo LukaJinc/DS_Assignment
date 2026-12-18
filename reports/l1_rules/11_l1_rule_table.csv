@@ -1,0 +1,58 @@
+group,rule_id,label,kind,feature,source_family,sorted_by_or_fact,direction,explore_lift10_up,explore_lift10_down,direction_text,frame
+Newness,N1,Months as a client,ranking,tenure_at_cutoff,J01_tenure,Months as a client,-1.0,0.25578942246676656,1.9998082120129022,lowest first,B
+Newness,N2,Days since the first product,ranking,days_since_first_nonamex_product,J02_first_product_age,Days since the first product,-1.0,0.3953109256304574,1.5579901186612144,lowest first,B
+Newness,N3,Products opened in the first week,ranking,n_products_first_7d,J09_bundle,Products opened in the first week,1.0,1.3603346558459857,0.9882773140761436,highest first,B
+Newness,N4,Days from the first to the second product,ranking,days_first_to_second_product,J12_pace,Days from the first to the second product,-1.0,0.3720573417698423,1.837033124988596,lowest first,B
+Newness,N5,Started using the bank's products recently,group,seg_recent_joiner_90d,J02_first_product_age,Started using the bank's products recently,,,,,B
+Newness,N6,First product is close to the join date,group,first_product_consistent,J03_consistency,First product is close to the join date,,,,,B
+Lifecycle,L1,Days since the last product was opened,ranking,days_since_last_product_opened,L02_recency,Days since the last product was opened,-1.0,0.2790430063273817,1.7788991653370583,lowest first,B
+Lifecycle,L2,Products opened in the last 90 days,ranking,open_any_90d,L04_momentum,Products opened in the last 90 days,1.0,1.9998082120129022,0.7789950593306072,highest first,B
+Lifecycle,L3,Products opened in the last year,ranking,open_any_365d,L04_momentum,Products opened in the last year,1.0,2.2207172586887456,0.569712804585071,highest first,B
+Lifecycle,L4,Speed-up: last 90 days minus the 90 before,ranking,momentum_90,L05_acceleration,Speed-up: last 90 days minus the 90 before,1.0,1.6277508702430599,1.3952150316369085,highest first,B
+Lifecycle,L5,Kinds of product opened in the last 90 days,ranking,n_types_open_90d,L06_breadth,Kinds of product opened in the last 90 days,1.0,2.01143500394321,0.7789950593306072,highest first,B
+Lifecycle,L6,Days between the last two product openings,ranking,gap_last_two_days,L09_pace,Days between the last two product openings,-1.0,0.40693771756076497,1.8254063330582886,lowest first,B
+Lifecycle,L7,Days since the last savings account was opened,ranking,days_since_last_savings,L02_recency,Days since the last savings account was opened,-1.0,0.3953109256304574,1.5812437025218296,lowest first,B
+Lifecycle,L8,Days since the last loan was opened,ranking,days_since_last_loan,L02_recency,Days since the last loan was opened,-1.0,0.7092343077487618,1.8486599169189037,lowest first,B
+Lifecycle,L9,Number of distinct opening days,ranking,n_day_events_ever,L06_breadth,Number of distinct opening days,1.0,1.4533489912884463,0.9650237302155285,highest first,B
+Lifecycle,L10,Savings account came before the first loan,group,seq_savings_then_loan,L07_order,Savings account came before the first loan,,,,,B
+Lifecycle,L11,Loan came before the first savings account,group,seq_loan_then_savings,L07_order,Loan came before the first savings account,,,,,B
+Lifecycle,L12,Visa card was the first product,group,seq_visa_first,L07_order,Visa card was the first product,,,,,B
+Lifecycle,L13,Latest product opened is premium,group,seq_premium_last,L07_order,Latest product opened is premium,,,,,B
+Holdings,H1,Number of active products,ranking,n_active_products,H03_n_products,Number of active products,1.0,1.4533489912884463,1.081291649518604,highest first,B
+Holdings,H2,Number of product kinds held,ranking,n_types_active,H05_n_types,Number of product kinds held,1.0,1.1743059849610646,1.081291649518604,highest first,B
+Holdings,H3,Account-months of savings,ranking,savings_account_months,H07_savings_depth,Account-months of savings,-1.0,0.6394735561669164,0.755741475469992,lowest first,B
+Holdings,H4,Months with the premium subscription,ranking,premium_months,H06_premium_depth,Months with the premium subscription,1.0,2.604401392388896,0.8603826028427602,highest first,B
+Holdings,H5,Number of active loans,ranking,n_active_loans,H08_loan_phase,Number of active loans,1.0,1.5579901186612144,1.0231576898670662,highest first,B
+Holdings,H6,Number of active savings accounts,ranking,n_active_savings,H07_savings_depth,Number of active savings accounts,1.0,1.325454280055063,0.7673682674002997,highest first,B
+Holdings,H7,Holds a savings account,group,has_savings,H01_savings,Holds a savings account,,,,,B
+Holdings,H8,Holds a personal loan,group,has_active_loan,H02_loan,Holds a personal loan,,,,,B
+Holdings,H9,Holds only a debit card,group,debit_only,H04_not_debit_only,Holds only a debit card,,,,,B
+Holdings,H10,"Holds no savings account, loan or Visa card",group,no_active_products,H04_not_debit_only,"Holds no savings account, loan or Visa card",,,,,B
+Loans and closures,C1,Loans that have ended,ranking,n_loans_ended_ever,H09_repayment,Loans that have ended,1.0,1.1161720253095269,1.1045452333792192,highest first,B
+Loans and closures,C2,Days since the oldest active loan opened,ranking,loan_age_days_oldest,CF4_loan_age,Days since the oldest active loan opened,-1.0,0.8255022270518375,1.8254063330582886,lowest first,B
+Loans and closures,C3,Days since the newest active loan opened,ranking,loan_age_days_newest,CF4_loan_age,Days since the newest active loan opened,-1.0,0.7789950593306072,1.8021527491976734,lowest first,B
+Loans and closures,C4,Loans closed in the last 180 days,ranking,close_loan_180d,CF1_loan_closed,Loans closed in the last 180 days,1.0,1.185932776891372,1.139425609170142,highest first,B
+Loans and closures,C5,Savings accounts closed in the last 180 days,ranking,close_savings_180d,SC_savings_closure,Savings accounts closed in the last 180 days,1.0,1.4882293670793691,1.0580380656579889,highest first,B
+Loans and closures,C6,Completed a loan in the last 90 days,group,loan_closed_last_90d,CF1_loan_closed,Completed a loan in the last 90 days,,,,,B
+Loans and closures,C7,Closed a savings account in the last 90 days,group,close_savings_90d,SC_savings_closure,Closed a savings account in the last 90 days,,,,,B
+Loans and closures,C8,Premium subscription has lapsed,group,premium_lapsed,H11_premium_lapsed,Premium subscription has lapsed,,,,,B
+Profile,P1,Monthly income,ranking,income_monthly,J05_income,Monthly income,1.0,2.4532530972948976,0.5115788449335331,highest first,B
+Profile,P2,Risk category (lowest risk first),ranking,risk_code,J06_risk,Risk category (lowest risk first),-1.0,0.5464592207244559,1.5579901186612144,lowest first,B
+Profile,P3,Age,ranking,age,band:age,Age,-1.0,0.6394735561669164,0.651100348097224,lowest first,B
+Profile,P4,Holds the premium subscription,group,premium_at_cutoff,J04_tier,Holds the premium subscription,,,,,B
+Profile,P5,Lives in Tbilisi,group,city,band:city,Lives in Tbilisi,,,,,B
+Profile,P6,High or very high risk category,group,risk_code,J06_risk,High or very high risk category,,,,,B
+Spending,S1,Capped spend in the last 60 days,ranking,spend_capped,S02_spend_level,Capped spend in the last 60 days,1.0,1.0349128969818626,0.5174564484909313,highest first,C
+Spending,S2,Spend relative to income,ranking,spend_to_income,S01_spend_to_income,Spend relative to income,-1.0,0.5174564484909313,0.7474370922646785,lowest first,C
+Spending,S3,"Spend growth, last 30 days vs the 30 before",ranking,spend_growth_30v30,S03_growth,"Spend growth, last 30 days vs the 30 before",1.0,0.8624274141515521,0.28747580471718404,highest first,C
+Spending,S4,Largest single purchase,ranking,max_ticket,S06_max_ticket,Largest single purchase,1.0,0.6324467703778048,0.5749516094343681,highest first,C
+Spending,S5,Share of spend in the top 10% of purchases,ranking,top_ticket_share,S07_top_ticket_share,Share of spend in the top 10% of purchases,-1.0,0.5174564484909313,0.8049322532081152,lowest first,C
+Spending,S6,"Share of purchases in travel, electronics, home",ranking,big_ticket_share,S05_big_ticket_share,"Share of purchases in travel, electronics, home",1.0,0.8049322532081152,0.5749516094343681,highest first,C
+Spending,S7,Share of spend on travel,ranking,share_travel,S08_share_travel,Share of spend on travel,1.0,0.6899419313212417,0.5749516094343681,highest first,C
+Spending,S8,Share of spend on electronics and home,ranking,share_bigdecor,S09_share_bigdecor,Share of spend on electronics and home,-1.0,0.4024661266040576,0.5749516094343681,lowest first,C
+Spending,S9,Share of spend on lifestyle,ranking,share_lifestyle,S08_share_travel,Share of spend on lifestyle,1.0,0.5749516094343681,0.4024661266040576,highest first,C
+Spending,S10,Number of days with a purchase,ranking,n_active_days,S11_n_active_days,Number of days with a purchase,1.0,0.8624274141515521,0.5174564484909313,highest first,C
+Spending,S11,Number of different merchants,ranking,n_merchants,S10_n_categories,Number of different merchants,1.0,0.8624274141515521,0.45996128754749444,highest first,C
+Spending,S12,Days since the last purchase,ranking,days_since_last_txn,S12_recency,Days since the last purchase,-1.0,0.6324467703778048,0.7474370922646785,lowest first,C
+Spending,S13,Share of spend on days 21 to 30 of the month,ranking,month_end_share,LS_month_end,Share of spend on days 21 to 30 of the month,-1.0,0.34497096566062085,0.45996128754749444,lowest first,C
+Spending,S14,Made no debit purchase in the 60 days,group,has_history,S15_debit_only,Made no debit purchase in the 60 days,,,,,C

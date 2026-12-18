@@ -1,0 +1,56 @@
+{
+ "selection": {
+  "winner": "B",
+  "eligible": [
+   "B",
+   "C",
+   "A"
+  ],
+  "reason": "highest judge mean among variants with zero grounding failures",
+  "judge_mean": 4.0740740740740735,
+  "all_pass_rate": 0.5609756097560976
+ },
+ "sensitivity": {
+  "original": {
+   "winner": "B",
+   "eligible": [
+    "B",
+    "C",
+    "A"
+   ],
+   "reason": "highest judge mean among variants with zero grounding failures",
+   "judge_mean": 4.0740740740740735,
+   "all_pass_rate": 0.5609756097560976
+  },
+  "paraphrased_B": {
+   "winner": "C",
+   "eligible": [
+    "C",
+    "A"
+   ],
+   "reason": "highest judge mean among variants with zero grounding failures",
+   "judge_mean": 4.046296296296296,
+   "all_pass_rate": 0.0975609756097561
+  }
+ },
+ "retest": {
+  "n": 20,
+  "relevance": {
+   "same": 0.8,
+   "within_1": 1.0
+  },
+  "personalisation": {
+   "same": 0.6,
+   "within_1": 1.0
+  },
+  "clarity": {
+   "same": 0.85,
+   "within_1": 1.0
+  },
+  "tone": {
+   "same": 0.85,
+   "within_1": 1.0
+  },
+  "unsupported_agree": 1.0
+ }
+}

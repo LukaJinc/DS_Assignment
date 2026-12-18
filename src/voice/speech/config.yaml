@@ -1,0 +1,92 @@
+# Speech comparison: Kokoro-82M (local, open weights) vs Gemini TTS. Everything that can change a render is here, and is part of the cache key.
+# Keys are NEVER here: GOOGLE_API_KEY comes from the environment only (Kokoro needs no key).
+version: 1
+docs_checked: "2026-12-18"          # the vendor pages below were read on this date (see reports/voice_speech_eval.md for what was and was not found)
+
+target:
+  accent: en-US
+  gender: female                    # not documented for Gemini voices: checked from the measured median pitch of every render (metrics/prosody.py)
+  words_per_minute: 150             # target for both systems; the measured rate is reported
+  duration_tolerance: 0.30          # a render is off if its duration differs from words / wpm by more than this share
+  female_f0_hz: [155, 280]          # accepted range of the median fundamental frequency for the "same gender" check
+
+kokoro:                             # local open-weights model (Apache-2.0 weights and code), no API, no key, no quota
+  package: kokoro                   # pip: kokoro (PyPI 0.9.4 requires Python >= 3.10 and < 3.13, hence the python:3.12 speech image)
+  model: hexgrad/Kokoro-82M         # v1.0 (published 2025-01-27 on the model card); 82 million parameters; weights are downloaded once from Hugging Face into HF_HOME
+  lang_code: a                      # American English
+  voice: af_heart                   # American English female, overall grade A on VOICES.md (next: af_bella A-, af_nicole B-)
+  speed: 1.0                        # the docs do not state the default; 1.0 is the value their advanced example passes
+  sample_rate: 24000
+  split_pattern: "\\n+"             # scripts are one paragraph; the model's own chunking handles the rest (best range 100-200 tokens, rushes above 400)
+  # Used ONLY by the kokoro_tuned system: does a hand-written phoneme override repair the names? Syntax from the model card: [word](/phonemes/).
+  # The phonemes are written in the model's own symbol set and are a first guess: the report says whether they helped, they are not trusted a priori.
+  tuned_lexicon:
+    lari: "lˈɑɹi"
+    Tbilisi: "təbilˈisi"
+    Batumi: "bɑtˈumi"
+    Kutaisi: "kutˈɑisi"
+    Rustaveli: "ɹustˈɑvɛli"
+
+gemini:
+  endpoint: "https://generativelanguage.googleapis.com/v1beta/interactions"     # the Interactions API of the current speech page (not models/<id>:generateContent)
+  model: gemini-3.8-flash-tts       # models page label: "New" (not marked Preview); the older gemini-3.1-flash-tts-preview is "Preview"
+  model_status: "New (docs do not say Preview or Stable)"
+  voice: Sulafat                    # descriptor "Warm". The docs give no gender for any voice: female is checked from the measured pitch, not assumed
+  style: "calm, friendly, professional bank assistant; speak slightly slower on numbers"      # ONE style for every client; sent as a speech_metadata annotation, not in the text
+  mime_type: audio/wav              # unary default: RIFF, 24 kHz, mono, 16-bit. Set to audio/l16 to get raw PCM, which audio.wrap_pcm() turns into WAV
+  sample_rate: 24000
+  repeats: 3
+  min_interval_s: 1.5               # minimum gap between request STARTS across all workers. TTS rate limits are not published on the rate-limits page: the 429 backoff is the protection
+  workers: 3                        # parallel requests
+  max_retries: 5
+
+whisper:
+  model: small.en
+  compute_type: int8
+  beam_size: 1                      # greedy: about 3x faster than beam 5; identical for every system, set before the first real render
+  cpu_threads: 8                    # the Docker VM has all 8 cores
+  download_root: /app/.local/whisper
+
+audio:
+  target_lufs: -16
+  true_peak_db: -1.5
+  loudness_range: 11
+  silence_db_below_p95: 28          # frame is silent when its level is this far below the 95th percentile of frame levels
+  pause_min_s: 0.30
+  phone:
+    sample_rate: 8000
+    highpass_hz: 300
+    lowpass_hz: 3400
+    codec: pcm_mulaw                # G.711 mu-law round trip
+
+decision:                           # PRE-REGISTERED 2026-12-18, before any real render. Applied by report.select(); nothing here is tuned on results.
+  clipped_share: 0.001              # a file with more clipped samples than this is not eligible
+  glitch_wer_fullband: 0.30         # full-band WER above this = glitchy / unintelligible even for a clean reference, so not eligible
+  tail_ratio: 0.70                  # the last 6 reference words must be heard (similarity of the tail of the transcript) or the render counts as truncated
+  span_tie: 0.02                    # number-span accuracies closer than this are a tie, broken by WER relative to the floor, then by smaller run-to-run spread
+  listening_items: ["11", "26", "47"]     # items put in the blind listening pack (kokoro_plain, kokoro_tuned, gemini_r1 each: 9 clips); changed from critical/47/530 because Gemini has no render of those after the daily quota
+
+guard:                              # stop and ask before a stage that would pass the limit (only Gemini costs calls; Kokoro runs locally)
+  max_calls: 100
+  gemini_free_quota: unknown        # not published for TTS on the rate-limits page: only the call limit applies
+
+paths:
+  work: speech                      # under RECSYS_WORK (.local/work)
+  scripts: outputs/voice/scripts
+  audio: outputs/voice/audio
+  eval: outputs/voice/speech_eval
+  floor_recordings: outputs/voice/speech_floor
+
+docs:                               # provenance for the operational table. kind: verbatim = read in the fetched page text; summary = only seen in a model summary of a truncated page; not_found
+  - {item: gemini_status, value: "gemini-3.8-flash-tts labelled New on the models page; legacy gemini-3.1-flash-tts-preview labelled Preview", kind: verbatim, url: "https://aistudio.google.com/docs/models"}
+  - {item: gemini_free_tier, value: "Standard text input and audio output of the 3.8 TTS models free of charge", kind: summary, url: "https://aistudio.google.com/docs/pricing"}
+  - {item: gemini_price, value: "3.8 Flash TTS Standard: text input $0.50 and audio output $9.00 per million tokens through 31 Dec 2026, then $1.00 and $18.00; audio output billed at 25 tokens per second", kind: summary, url: "https://aistudio.google.com/docs/pricing"}
+  - {item: gemini_rate_limit, value: "TTS requests per minute / per day not published on the rate-limits page", kind: not_found, url: "https://aistudio.google.com/docs/rate-limits"}
+  - {item: gemini_data_use, value: "Unpaid services: Google uses the content you submit and any generated responses to provide, improve, and develop its products; paid: prompts and responses are not used to improve products", kind: verbatim, url: "https://aistudio.google.com/docs/terms"}
+  - {item: gemini_watermark, value: "SynthID watermark in generated audio: not found on the pages read", kind: not_found, url: "https://aistudio.google.com/docs/speech-generation"}
+  - {item: gemini_limits, value: "maximum input tokens and maximum audio length not found; the speech page's last 8,191 characters were only summarised", kind: not_found, url: "https://aistudio.google.com/docs/speech-generation"}
+  - {item: kokoro_licence, value: "Apache-2.0 for the weights (model card) and the code (GitHub, PyPI)", kind: verbatim, url: "https://huggingface.co/hexgrad/Kokoro-82M"}
+  - {item: kokoro_training_data, value: "trained exclusively on permissive/non-copyrighted audio data and IPA phoneme labels; a few hundred hours; synthetic audio from closed TTS models of large providers is allowed, none from open TTS models or voice clones", kind: verbatim, url: "https://huggingface.co/hexgrad/Kokoro-82M"}
+  - {item: kokoro_python, value: "PyPI kokoro 0.9.4 (Apr 5 2025) requires Python >=3.10,<3.13; espeak-ng needed as fallback for out-of-dictionary English words", kind: verbatim, url: "https://pypi.org/project/kokoro/"}
+  - {item: kokoro_limits, value: "best on 100-200 tokens of about 500 possible; weak below 10-20 tokens, rushes above 400; chunk or adjust speed", kind: verbatim, url: "https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md"}
+  - {item: kokoro_data_handling, value: "text never leaves the machine (local inference); weights downloaded once from Hugging Face", kind: design, url: ""}

@@ -1,0 +1,9 @@
+numpy
+pandas
+scipy
+soundfile
+PyYAML
+requests
+faster-whisper
+kokoro>=0.9.4
+matplotlib
