@@ -98,17 +98,36 @@ JUDGE_SCHEMA = {"type": "object", "properties": {
 PAIR_SCHEMA = {"type": "object", "properties": {"winner": {"type": "string", "enum": ["X", "Y", "tie"]}, "reason": {"type": "string"}}, "required": ["winner", "reason"], "additionalProperties": False}
 
 
+def settings_tags(cfg: LlmConfig | None = None) -> dict:
+    """What the code applies around the prompt text, which the registered template alone does not show: the models and effort, the word and sentence caps
+    (with and without the welcome-bonus sentence), the length target the prompt is given, the switch default and the wording of the bonus rules."""
+    c = cfg or LlmConfig()
+    t = {"writer_model": c.model, "judge_model": c.judge_model, "effort": c.effort, "max_tokens": str(c.max_tokens),
+         "word_cap_bonus_off": str(c.word_cap(False)), "word_cap_bonus_on": str(c.word_cap(True)),
+         "target_words_bonus_off": str(c.word_cap(False) - 15), "max_sentence_words": str(c.max_sentence_words),
+         "welcome_bonus_default": "on" if c.welcome_bonus else "off", "language": c.language,
+         "bonus_rules_sha": sha(BONUS_OFF, BONUS_ON, BONUS_ON_A)}
+    t["settings_sha"] = sha(json.dumps(t, sort_keys=True))
+    return t
+
+
 def register_all(commit: str = "voice prompts") -> dict:
-    """Idempotent: a new registry version only where the file text changed. Returns {key: version}."""
+    """Idempotent: a new registry version only where the file text or the settings in `settings_tags` changed (the registered text alone does not show the
+    word cap, the length target or the bonus rules, so a change there is a new version with the same text). A version that predates the settings tags gets
+    them once. Returns {key: version}."""
     import mlflow
-    out = {}
+    out, st = {}, settings_tags()
     for key, name in NAMES.items():
         sysf, usrf = FILES[key]; s = read(sysf); u = read(usrf) if usrf else ""
         h = sha(s, u)
         try: cur = mlflow.genai.load_prompt(name, allow_missing=True)
         except Exception: cur = None
-        if cur is not None and (cur.tags or {}).get("sha") == h: out[key] = int(cur.version); continue
+        tags = (cur.tags or {}) if cur is not None else {}
+        if cur is not None and tags.get("sha") == h and tags.get("settings_sha") in (None, st["settings_sha"]):
+            if tags.get("settings_sha") is None:                      # registered before the settings were recorded: they were these (the defaults of rounds 1-3 are in the report)
+                for k, v in st.items(): mlflow.genai.set_prompt_version_tag(name, int(cur.version), k, v)
+            out[key] = int(cur.version); continue
         template = [{"role": "system", "content": s}] + ([{"role": "user", "content": u}] if u else [])
-        v = mlflow.genai.register_prompt(name=name, template=template, commit_message=commit, tags={"sha": h, "source": f"prompts/voice/{sysf}"})
+        v = mlflow.genai.register_prompt(name=name, template=template, commit_message=commit, tags={"sha": h, "source": f"prompts/voice/{sysf}", **st})
         out[key] = int(v.version)
     return out

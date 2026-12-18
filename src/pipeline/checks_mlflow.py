@@ -97,7 +97,11 @@ def _():
     s = pd.read_csv(H.SPEECH / "summary.csv").set_index("config")
     assert abs(sr[0].data.metrics["kokoro_plain_wer_phone"] - float(s.loc["kokoro_plain", "wer_phone"])) < 1e-9
     win = json.loads((H.EVAL / "selection_r3.json").read_text())["selection"]["winner"]
-    assert mlflow.genai.load_prompt(f"prompts:/voice_script_{win}@champion") is not None
+    champ = mlflow.genai.load_prompt(f"prompts:/voice_script_{win}@champion"); assert champ is not None
+    from src.voice.llm import prompts as P
+    for k, n in P.NAMES.items():                                      # every prompt records what the code applies around its text, and the settings are the current ones
+        t = mlflow.genai.load_prompt(n).tags; assert t.get("settings_sha") == P.settings_tags()["settings_sha"], (n, t.get("settings_sha"))
+        assert t.get("word_cap_bonus_off") and t.get("writer_model") and t.get("bonus_rules_sha"), n
     before = len(mlflow.search_runs([exp.experiment_id], output_format="list")); H.run(); after = len(mlflow.search_runs([exp.experiment_id], output_format="list"))
     assert before == after, f"a second replay added {after - before} run(s)"
     return f"{before} replayed runs; champion voice_script_{win}"
